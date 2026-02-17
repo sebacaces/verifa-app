@@ -1,0 +1,7 @@
+{
+  "name": "Copy of Copy of VERIFA P2P",
+  "description": "Secure peer-to-peer lending and escrow platform.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}

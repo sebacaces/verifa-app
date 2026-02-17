@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper function to check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Helper function to check if user is accessing their own data
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    // Users collection rules
+    match /users/{userId} {
+      // Allow read/write if the user is the owner
+      allow read, update, delete: if isOwner(userId);
+      // Allow create if the user is authenticated and setting their own ID
+      // and setting the role to 'user' (or default)
+      allow create: if isOwner(userId) && request.resource.data.role == 'user';
+    }
+
+    // Default rule: Deny everything else
+    match /{document=**} {
+      allow read, write: if false; 
+      // OR allow read, write: if isAuthenticated(); // usage depends on strictness. 
+      // User said "Que ningún proceso ocurra sin usuario autenticado."
+      // So at minimum isAuthenticated() is required for anything.
+      // But purely denying by default is safer until collections are defined.
+    }
+    
+    // Example for other collections (Loans, etc)
+    // match /loans/{loanId} {
+    //   allow read, write: if isAuthenticated();
+    // }
+  }
+}
